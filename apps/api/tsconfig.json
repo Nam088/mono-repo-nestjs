@@ -1,0 +1,8 @@
+{
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+        "noEmit": true
+    },
+    "references": [{ "path": "../../packages/shared/tsconfig.lib.json" }],
+    "include": ["src/**/*.ts"]
+}

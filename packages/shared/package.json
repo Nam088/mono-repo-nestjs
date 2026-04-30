@@ -1,0 +1,50 @@
+{
+    "name": "@nam088/shared",
+    "private": true,
+    "version": "0.0.0",
+    "files": [
+        "dist"
+    ],
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
+        },
+        "./contracts": {
+            "types": "./dist/contracts/index.d.ts",
+            "default": "./dist/contracts/index.js"
+        },
+        "./config/env": {
+            "types": "./dist/config/env.d.ts",
+            "default": "./dist/config/env.js"
+        },
+        "./dto": {
+            "types": "./dist/dto/index.d.ts",
+            "default": "./dist/dto/index.js"
+        },
+        "./entities": {
+            "types": "./dist/entities/index.d.ts",
+            "default": "./dist/entities/index.js"
+        },
+        "./redis": {
+            "types": "./dist/redis/index.d.ts",
+            "default": "./dist/redis/index.js"
+        },
+        "./contracts/proto/auth.proto": "./dist/contracts/proto/auth.proto"
+        ,
+        "./contracts/auth.rpc.contract": {
+            "types": "./dist/contracts/auth.rpc.contract.d.ts",
+            "default": "./dist/contracts/auth.rpc.contract.js"
+        }
+    },
+    "scripts": {
+        "build": "tsc -p tsconfig.lib.json && mkdir -p dist/contracts/proto && cp src/contracts/proto/*.proto dist/contracts/proto/"
+    },
+    "peerDependencies": {
+        "@nestjs/common": "^11.0.0",
+        "ioredis": "^5.8.2",
+        "zod": "^4.0.0"
+    }
+}

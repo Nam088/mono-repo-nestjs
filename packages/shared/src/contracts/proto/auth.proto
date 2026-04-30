@@ -1,0 +1,87 @@
+syntax = "proto3";
+
+package auth.v1;
+
+service AuthService {
+  rpc Ping (PingRequest) returns (PingResponse);
+  rpc Register (RegisterRequest) returns (AuthPayload);
+  rpc Login (LoginRequest) returns (AuthPayload);
+  rpc IssueToken (IssueTokenRequest) returns (IssueTokenResponse);
+  rpc RefreshToken (RefreshTokenRequest) returns (RefreshTokenResponse);
+  rpc RevokeSession (RevokeSessionRequest) returns (RevokeSessionResponse);
+  rpc ValidateAccessToken (ValidateAccessTokenRequest) returns (ValidateAccessTokenResponse);
+}
+
+message PingRequest {}
+
+message PingResponse {
+  string service = 1;
+  string status = 2;
+}
+
+message RegisterRequest {
+  string username = 1;
+  string email = 2;
+  string password = 3;
+}
+
+message LoginRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message AuthPayload {
+  string userId = 1;
+  string username = 2;
+  string email = 3;
+  string accessToken = 4;
+  string refreshToken = 5;
+  int64 accessTokenExpiresAt = 6;
+  int64 refreshTokenExpiresAt = 7;
+  string sessionId = 8;
+}
+
+message IssueTokenRequest {
+  string userId = 1;
+  string email = 2;
+}
+
+message IssueTokenResponse {
+  string accessToken = 1;
+  string refreshToken = 2;
+  int64 accessTokenExpiresAt = 3;
+  int64 refreshTokenExpiresAt = 4;
+  string sessionId = 5;
+}
+
+message RefreshTokenRequest {
+  string refreshToken = 1;
+}
+
+message RefreshTokenResponse {
+  string accessToken = 1;
+  string refreshToken = 2;
+  int64 accessTokenExpiresAt = 3;
+  int64 refreshTokenExpiresAt = 4;
+  string sessionId = 5;
+}
+
+message RevokeSessionRequest {
+  string userId = 1;
+  string sessionId = 2;
+}
+
+message RevokeSessionResponse {
+  bool success = 1;
+}
+
+message ValidateAccessTokenRequest {
+  string accessToken = 1;
+}
+
+message ValidateAccessTokenResponse {
+  bool valid = 1;
+  string userId = 2;
+  string email = 3;
+  string sessionId = 4;
+}

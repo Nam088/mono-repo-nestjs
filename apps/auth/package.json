@@ -1,0 +1,8 @@
+{
+    "name": "@app/auth",
+    "private": true,
+    "version": "0.0.0",
+    "dependencies": {
+        "@nam088/entities": "*"
+    }
+}

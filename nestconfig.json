@@ -1,0 +1,4 @@
+{
+  "language": "ts",
+  "entryFile": "apps/api/src/main.ts"
+}

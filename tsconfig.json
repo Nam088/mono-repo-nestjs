@@ -1,0 +1,11 @@
+{
+    "extends": "./tsconfig.base.json",
+    "files": [],
+    "references": [
+        { "path": "./packages/shared/tsconfig.lib.json" },
+        { "path": "./packages/entities/tsconfig.lib.json" },
+        { "path": "./apps/api/tsconfig.app.json" },
+        { "path": "./apps/auth/tsconfig.app.json" },
+        { "path": "./apps/user/tsconfig.app.json" }
+    ]
+}

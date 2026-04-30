@@ -1,0 +1,27 @@
+{
+    "compilerOptions": {
+        "module": "NodeNext",
+        "declaration": true,
+        "removeComments": true,
+        "esModuleInterop": true,
+        "noLib": false,
+        "lib": ["ES2022"],
+        "emitDecoratorMetadata": true,
+        "isolatedModules": true,
+        "experimentalDecorators": true,
+        "target": "ESNext",
+        "sourceMap": true,
+        "strict": true,
+        "allowJs": true,
+        "types": ["node", "vitest/globals"],
+        "paths": {
+            "@/*": ["./apps/api/src/*"],
+            "@api/*": ["./apps/api/src/*"],
+            "@auth/*": ["./apps/auth/src/*"],
+            "@nam088/entities": ["./packages/entities/src/index.ts"],
+            "@nam088/entities/*": ["./packages/entities/src/*"],
+            "@nam088/shared": ["./packages/shared/src/index.ts"],
+            "@nam088/shared/*": ["./packages/shared/src/*"]
+        }
+    }
+}

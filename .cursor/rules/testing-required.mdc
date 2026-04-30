@@ -1,0 +1,19 @@
+---
+description: Require unit tests for all logic changes
+alwaysApply: true
+---
+
+# Testing Is Mandatory
+
+- Any change that modifies business logic must include or update unit tests in the same task.
+- New service methods, CQRS handlers, guards, pipes, interceptors, and utilities must have corresponding `*.spec.ts` tests.
+- CQRS model files (`*.query.ts`, `*.command.ts`, `*.event.ts`) can be excluded from coverage when they are data-only objects.
+- Bug fixes must add a regression test that fails before the fix and passes after the fix.
+- If a file is intentionally excluded from coverage, document why in the PR/change summary.
+- Do not finalize work until test commands are run and results are reported.
+
+# Required Verification
+
+- Run `npm run test` for changed unit tests (or targeted Vitest files when faster).
+- Run `npm run lint` and `npm run typecheck` after test updates.
+- If tests cannot be added due to blockers, explicitly state the blocker and propose the exact test to add next.

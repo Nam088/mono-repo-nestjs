@@ -1,0 +1,33 @@
+---
+description: Monorepo standards for NestJS apps and shared packages
+alwaysApply: true
+---
+
+# Monorepo Standards
+
+- Keep runnable services under `apps/*` and shared reusable code under `packages/*`.
+- Do not place generated build artifacts in source trees (`apps/**/src`, `packages/**/src`).
+- For API/auth cross-service communication, place RPC contracts in `packages/shared/src/contracts`.
+
+# Config and Environment
+
+- Use `@nestjs/config` with Zod validation functions from each app's `config/env.ts`.
+- Keep app-specific runtime config in each app (`apps/api/src/config/*`, `apps/auth/src/config/*`).
+- Shared package must stay framework-agnostic where possible (types, contracts, utils).
+
+# TypeScript and Imports
+
+- Respect path aliases from tsconfig (`@/*`, `@api/*`, `@auth/*`) and shared package exports.
+- For cross-app shared code, import from the internal package name `@nam088/shared` (for example `@nam088/shared/contracts`).
+- Use `import type` for type-only imports.
+- Keep project references and per-app tsconfig files consistent when adding modules/packages.
+
+# CQRS and Modules
+
+- In API, use CQRS handlers (`queries`, `commands`, `handlers`) for business flows.
+- Register handlers in the owning module and keep controller/service thin.
+
+# Quality Gates
+
+- Add/update Vitest unit tests for new logic.
+- Ensure `npm run lint -- --max-warnings=0` and `npm run typecheck` pass before finalizing.

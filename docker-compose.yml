@@ -1,0 +1,199 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: api
+    container_name: mono-api
+    hostname: api
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      auth:
+        condition: service_started
+      user:
+        condition: service_started
+    ports:
+      - '${DOCKER_API_PORT:-3000}:3000'
+    environment:
+      NODE_ENV: ${DOCKER_NODE_ENV:-development}
+      PORT: ${DOCKER_API_PORT:-3000}
+      API_PREFIX: ${DOCKER_API_PREFIX:-api}
+      AUTH_RPC_HOST: ${DOCKER_AUTH_RPC_HOST:-auth}
+      AUTH_RPC_PORT: ${DOCKER_AUTH_RPC_PORT:-4001}
+      USER_RPC_HOST: ${DOCKER_USER_RPC_HOST:-user}
+      USER_RPC_PORT: ${DOCKER_USER_RPC_PORT:-4002}
+      POSTGRES_HOST: ${DOCKER_POSTGRES_HOST:-postgres}
+      POSTGRES_PORT: ${DOCKER_POSTGRES_PORT:-5432}
+      POSTGRES_DB: ${DOCKER_POSTGRES_DB:-app_db}
+      POSTGRES_USER: ${DOCKER_POSTGRES_USER:-app_user}
+      POSTGRES_PASSWORD: ${DOCKER_POSTGRES_PASSWORD:-app_password}
+      RABBITMQ_URL: ${DOCKER_RABBITMQ_URL:-amqp://app:app@rabbitmq:5672}
+      REDIS_URL: ${DOCKER_REDIS_URL:-redis://redis:6379}
+    networks:
+      app_network:
+        aliases:
+          - api-service
+
+  auth:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: auth
+    container_name: mono-auth
+    hostname: auth
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - '${DOCKER_AUTH_RPC_PORT:-4001}:4001'
+    environment:
+      NODE_ENV: ${DOCKER_NODE_ENV:-development}
+      AUTH_GRPC_HOST: 0.0.0.0
+      AUTH_GRPC_PORT: ${DOCKER_AUTH_RPC_PORT:-4001}
+      AUTH_REDIS_URL: ${DOCKER_REDIS_URL:-redis://redis:6379}
+      AUTH_REDIS_HOST: redis
+      AUTH_REDIS_PORT: ${DOCKER_REDIS_PORT:-6379}
+      AUTH_REDIS_USERNAME: ${AUTH_REDIS_USERNAME:-}
+      AUTH_REDIS_PASSWORD: ${AUTH_REDIS_PASSWORD:-${DOCKER_REDIS_PASSWORD}}
+      AUTH_REDIS_DB: ${AUTH_REDIS_DB:-0}
+      AUTH_POSTGRES_HOST: ${DOCKER_POSTGRES_HOST:-postgres}
+      AUTH_POSTGRES_PORT: ${DOCKER_POSTGRES_PORT:-5432}
+      AUTH_POSTGRES_DB: ${DOCKER_POSTGRES_DB:-app_db}
+      AUTH_POSTGRES_USER: ${DOCKER_POSTGRES_USER:-app_user}
+      AUTH_POSTGRES_PASSWORD: ${DOCKER_POSTGRES_PASSWORD:-app_password}
+      RABBITMQ_URL: ${DOCKER_RABBITMQ_URL:-amqp://app:app@rabbitmq:5672}
+    networks:
+      app_network:
+        aliases:
+          - auth-service
+
+  user:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: user
+    container_name: mono-user
+    hostname: user
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - '${DOCKER_USER_RPC_PORT:-4002}:4002'
+    environment:
+      NODE_ENV: ${DOCKER_NODE_ENV:-development}
+      USER_RPC_HOST: 0.0.0.0
+      USER_RPC_PORT: ${DOCKER_USER_RPC_PORT:-4002}
+      RABBITMQ_URL: ${DOCKER_RABBITMQ_URL:-amqp://app:app@rabbitmq:5672}
+      REDIS_URL: ${DOCKER_REDIS_URL:-redis://redis:6379}
+      REDIS_PASSWORD: ${DOCKER_REDIS_PASSWORD}
+    networks:
+      app_network:
+        aliases:
+          - user-service
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: mono-postgres
+    hostname: postgres
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    ports:
+      - '${DOCKER_POSTGRES_HOST_PORT:-5433}:5432'
+    environment:
+      POSTGRES_DB: ${DOCKER_POSTGRES_DB:-app_db}
+      POSTGRES_USER: ${DOCKER_POSTGRES_USER:-app_user}
+      POSTGRES_PASSWORD: ${DOCKER_POSTGRES_PASSWORD:-app_password}
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      app_network:
+        aliases:
+          - postgres-db
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: mono-rabbitmq
+    hostname: rabbitmq
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    ports:
+      - '5672:5672'
+      - '15672:15672'
+    environment:
+      RABBITMQ_DEFAULT_USER: ${DOCKER_RABBITMQ_DEFAULT_USER:-app}
+      RABBITMQ_DEFAULT_PASS: ${DOCKER_RABBITMQ_DEFAULT_PASS:-app}
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', 'check_running']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      app_network:
+        aliases:
+          - mq
+          - rabbit
+
+  redis:
+    image: redis:7-alpine
+    container_name: mono-redis
+    hostname: redis
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    ports:
+      - '${DOCKER_REDIS_HOST_PORT:-6380}:6379'
+    command: ['redis-server', '--appendonly', 'yes', '--requirepass', '${DOCKER_REDIS_PASSWORD}']
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli -a "$${DOCKER_REDIS_PASSWORD}" ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - redis_data:/data
+    networks:
+      app_network:
+        aliases:
+          - cache
+          - redis-cache
+
+volumes:
+  postgres_data:
+    name: ${DOCKER_POSTGRES_VOLUME_NAME:-mono-postgres-data}
+  rabbitmq_data:
+    name: ${DOCKER_RABBITMQ_VOLUME_NAME:-mono-rabbitmq-data}
+  redis_data:
+    name: ${DOCKER_REDIS_VOLUME_NAME:-mono-redis-data}
+
+networks:
+  app_network:
+    name: ${DOCKER_NETWORK_NAME:-mono-repo-net}

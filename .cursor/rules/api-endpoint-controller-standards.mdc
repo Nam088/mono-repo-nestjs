@@ -1,0 +1,22 @@
+---
+description: Standards for API controllers using ApiEndpoint decorator
+globs: apps/api/src/**/*.ts
+alwaysApply: false
+---
+
+# API Endpoint Controller Standards
+
+- Use `ApiEndpoint` for all controller routes that return JSON responses.
+- Prefer concise `success` config and rely on `defaultErrors` unless the endpoint needs custom error docs.
+- If endpoint requires auth docs, set `auth` explicitly (`bearer`, `basic`, `oauth2`, `apiKey`, `custom`).
+- Use `payload.models` for DTO-backed responses; use `payload.schema` only for ad-hoc payloads.
+- Use `payload.paginated: true` for list endpoints returning `items + pagination`.
+- Use `discriminator` only when runtime payload actually includes the discriminator property.
+- Keep docs/runtime aligned: if `envelope: false`, return plain payload at runtime.
+
+## Minimum Controller Change Set
+
+- Add/update route decorator and `ApiEndpoint` options.
+- Add/update DTOs in `apps/api/src/common/dto/*` when introducing new response shapes.
+- Add/update controller unit tests (`*.controller.spec.ts`) for new branches/statuses.
+- Run and report: `npm run test`, `npm run lint -- --max-warnings=0`, `npm run typecheck`.

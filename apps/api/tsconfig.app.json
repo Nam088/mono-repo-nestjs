@@ -1,0 +1,13 @@
+{
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+        "composite": true,
+        "outDir": "../../dist/apps/api"
+    },
+    "references": [
+        { "path": "../../packages/shared/tsconfig.lib.json" },
+        { "path": "../../packages/entities/tsconfig.lib.json" }
+    ],
+    "include": ["main.ts", "src/**/*"],
+    "exclude": ["src/**/*.spec.ts"]
+}

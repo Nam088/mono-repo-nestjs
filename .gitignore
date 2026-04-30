@@ -1,0 +1,33 @@
+dist
+temp
+
+# Logs
+logs
+*.log
+.DS_Store
+
+npm-debug.log*
+
+# Dependency directory
+node_modules
+
+# Optional npm cache directory
+.npm
+.npm-cache
+
+#IDEs
+.idea
+
+#config files
+apps/api/src/mikro-orm.config.ts
+apps/api/src/config.ts
+.env
+.env.local
+.env.test
+
+# code testing coverage
+coverage
+.yarn
+apps/**/src/**/*.js.map
+packages/**/src/**/*.js
+packages/**/src/**/*.js.map
